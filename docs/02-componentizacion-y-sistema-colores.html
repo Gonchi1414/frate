@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Presentación 02 — Componentización UI y Motor de Colores</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #273449;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #f87171;
+        --secondary: #fbbf24;
+        --accent: #38bdf8;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at bottom left, #2c1219 0%, var(--bg) 58%);
+        color: var(--text);
+        min-height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .deck {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 3rem;
+      }
+
+      .slide {
+        display: none;
+        width: 100%;
+        max-width: 1120px;
+        min-height: 76dvh;
+        background: rgba(30, 41, 59, 0.9);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 2.8rem 3.4rem;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+        flex-direction: column;
+        justify-content: center;
+        animation: slideIn 0.28s ease;
+      }
+
+      .slide.active {
+        display: flex;
+      }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .tag {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgba(56, 189, 248, 0.15);
+        color: var(--accent);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        margin-bottom: 1rem;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3.5vw, 3rem);
+        line-height: 1.15;
+        margin-bottom: 1rem;
+      }
+
+      h2 {
+        font-size: clamp(1.55rem, 2.4vw, 2.2rem);
+        margin-bottom: 1rem;
+      }
+
+      p.lead {
+        font-size: 1.12rem;
+        color: var(--muted);
+        line-height: 1.6;
+        max-width: 860px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 1.35rem;
+        margin-top: 1.2rem;
+      }
+
+      .grid-5 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+        gap: 0.95rem;
+        margin-top: 1.25rem;
+      }
+
+      .card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.25rem 1.35rem;
+      }
+
+      .card h3 {
+        font-size: 1.02rem;
+        margin-bottom: 0.5rem;
+        color: var(--secondary);
+      }
+
+      .card p, .card li {
+        font-size: 0.92rem;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+
+      ul.clean {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      ul.clean li::before {
+        content: "▸ ";
+        color: var(--accent);
+        font-weight: bold;
+      }
+
+      pre {
+        background: #090d16;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.05rem 1.25rem;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: #e2e8f0;
+        overflow-x: auto;
+      }
+
+      .kw { color: #f472b6; }
+      .str { color: #34d399; }
+      .cm { color: #64748b; }
+      .fn { color: #38bdf8; }
+
+      /* Simulador interactivo de THEME_COLORS en la Diapositiva 6 */
+      .demo-stage {
+        border-radius: 18px;
+        padding: 1.5rem;
+        border: 1px solid var(--border);
+        transition: all 0.25s ease;
+        margin-top: 1.1rem;
+      }
+
+      .demo-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+
+      .swatch {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 10px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 3rem 1.3rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 0.6rem;
+      }
+
+      button {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 0.52rem 1.05rem;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.18s ease;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+        background: var(--surface-2);
+      }
+
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--secondary));
+        transition: width 0.25s ease;
+      }
+
+      @media print {
+        body { overflow: visible; background: #0f172a; }
+        .controls, .progress-bar { display: none; }
+        .deck { display: block; padding: 0; }
+        .slide {
+          display: flex !important;
+          page-break-after: always;
+          margin: 1rem auto;
+          min-height: 90vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-bar" id="progress"></div>
+
+    <main class="deck">
+      <!-- SLIDE 1 -->
+      <section class="slide active">
+        <span class="tag">Presentación 02 • Design System &amp; Theming</span>
+        <h1>Cómo Funciona la Componentización y el Motor Dinámico de Colores</h1>
+        <p class="lead">
+          Guía técnica del sistema de componentes envoltorios categorizados en
+          <code>src/shared/components/ui/</code> y la arquitectura multi-fraternidad de paletas Claro / Oscuro.
+        </p>
+        <div class="grid-2" style="margin-top: 1.8rem;">
+          <div class="card">
+            <h3>Parte A: Componentización UI</h3>
+            <p>Componentes propios (<code>AppInput</code>, <code>AppCard</code>, <code>AppBox</code>, <code>AppDatePicker</code>, <code>AppButton</code>, <code>AppBreadcrumbs</code>) organizados por categoría de uso.</p>
+          </div>
+          <div class="card">
+            <h3>Parte B: Definición de Colores</h3>
+            <p>Diccionario tipado <code>THEME_COLORS</code> desacoplado del <code>.env</code>, con cambio en caliente por JWT, persistencia Claro/Oscuro y sincronización móvil.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide">
+        <span class="tag">Parte A • Filosofía Wrapper System</span>
+        <h2>¿Por qué Envolver MUI en Componentes Propios?</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Sin Wrapper System (Acoplamiento Alto)</h3>
+            <ul class="clean">
+              <li>Cada pantalla importa <code>TextField</code>, <code>Card</code> o <code>Button</code> directo de MUI con estilos distintos.</li>
+              <li>Cambiar el diseño global obliga a editar decenas de formularios manualmente.</li>
+              <li>Fácil olvidar el idioma español en selectores de fecha o el bloqueo de doble clic al enviar datos.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Con <code>src/shared/components/ui/</code></h3>
+            <ul class="clean">
+              <li><strong>Punto único de control:</strong> Editar <code>AppCard.tsx</code> o <code>AppInput.tsx</code> actualiza toda la plataforma al instante.</li>
+              <li><strong>UX Móvil blindada:</strong> Fuente <code>&gt;= 16px</code> anti-zoom en iOS, alturas táctiles de <code>44px</code> y formato <code>DD/MM/YYYY</code> en español.</li>
+              <li><strong>Estados integrados:</strong> <code>AppButton</code> gestiona <code>loading</code> y <code>CircularProgress</code> de forma nativa.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide">
+        <span class="tag">Parte A • Categorías de Uso</span>
+        <h2>División de <code>src/shared/components/ui/</code> por Categoría</h2>
+        <div class="grid-5">
+          <div class="card">
+            <h3>1. formularios/</h3>
+            <p><strong>AppInput</strong> y <strong>AppDatePicker</strong> (<code>dayjs</code> locale <code>es</code>). Captura estandarizada de datos.</p>
+          </div>
+          <div class="card">
+            <h3>2. acciones/</h3>
+            <p><strong>AppButton</strong> con prop <code>loading</code>, <code>textoCargando</code> y prevención de envíos duplicados.</p>
+          </div>
+          <div class="card">
+            <h3>3. superficies/</h3>
+            <p><strong>AppCard</strong> con sombras suaves en Modo Claro y bordes de alto contraste en Modo Oscuro.</p>
+          </div>
+          <div class="card">
+            <h3>4. estructura/</h3>
+            <p><strong>AppBox</strong> con tokens de espaciado fijos (<code>xs</code>, <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>).</p>
+          </div>
+          <div class="card">
+            <h3>5. navegacion/</h3>
+            <p><strong>AppBreadcrumbs</strong> automático de máximo 2 niveles con chip semántico por acción.</p>
+          </div>
+        </div>
+        <pre style="margin-top: 1.2rem;"><span class="cm">// Importación limpia mediante el barril raíz o por subcategoría:</span>
+<span class="kw">import</span> { AppCard, AppBox, AppInput, AppDatePicker, AppButton } <span class="kw">from</span> <span class="str">'@/shared/components/ui'</span>;</pre>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide">
+        <span class="tag">Parte B • Regla de Colores</span>
+        <h2>¿Cómo se Definen los Colores? (<code>.env</code> vs <code>themeColors.ts</code>)</h2>
+        <div class="grid-2">
+          <div>
+            <pre><span class="cm"># 1) .env (SOLO identificadores, CERO hexadecimales)</span>
+VITE_THEME=rebeldes
+VITE_DEFAULT_COLOR_MODE=light</pre>
+            <pre style="margin-top: 0.9rem;"><span class="cm">// 2) src/theme/themeColors.ts</span>
+rebeldes: {
+  label: <span class="str">'Fraternidad Rebeldes'</span>,
+  logos: {
+    light: <span class="str">'/assets/logos/rebeldes-light.svg'</span>,
+    dark:  <span class="str">'/assets/logos/rebeldes-dark.svg'</span>,
+  },
+  light: {
+    primary: <span class="str">'#B71C1C'</span>, secondary: <span class="str">'#B45309'</span>,
+    backgroundDefault: <span class="str">'#F8F5F5'</span>, backgroundPaper: <span class="str">'#FFFFFF'</span>,
+    error: <span class="str">'#DC2626'</span>, warning: <span class="str">'#D97706'</span>, info: <span class="str">'#0369A1'</span>,
+  },
+  dark: {
+    primary: <span class="str">'#F87171'</span>, secondary: <span class="str">'#FBBF24'</span>,
+    backgroundDefault: <span class="str">'#120C0E'</span>, backgroundPaper: <span class="str">'#1E1417'</span>,
+    ...
+  }
+}</pre>
+          </div>
+          <div class="card">
+            <h3>Ventajas de esta separación</h3>
+            <ul class="clean">
+              <li><strong>Tipado estricto:</strong> TypeScript valida que toda fraternidad defina sus 7 tokens tanto en <code>light</code> como en <code>dark</code> y ambos logos <code>.svg</code>.</li>
+              <li><strong>Fallback seguro:</strong> Si <code>VITE_THEME</code> tiene un nombre inexistente o un código <code>#hex</code> por error, <code>env.ts</code> y <code>resolverIdentificadorTema()</code> aplican <code>'default'</code> automáticamente.</li>
+              <li><strong>Alto contraste garantizado:</strong> El modo oscuro no oscurece colores a ciegas; usa tonos calibrados para legibilidad en pantallas OLED móviles.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5 -->
+      <section class="slide">
+        <span class="tag">Parte B • Resolución Dinámica</span>
+        <h2>Prioridad en Vivo dentro de <code>ThemeContext.tsx</code></h2>
+        <p class="lead">El motor evalúa en tiempo real qué paleta renderizar siguiendo 3 niveles de prioridad:</p>
+        <div class="grid-2" style="margin-top: 1.2rem;">
+          <div class="card">
+            <h3>Orden de Resolución de Paleta</h3>
+            <ul class="clean">
+              <li><strong>Prioridad 1 (Previsualización):</strong> Selector exclusivo del rol <code>SUPER_ADMIN</code> para inspeccionar cualquier fraternidad en caliente.</li>
+              <li><strong>Prioridad 2 (Sesión JWT):</strong> Al hacer <code>POST /auth/login</code>, si la fraternidad del usuario existe en <code>THEME_COLORS</code>, cambia toda la app automáticamente.</li>
+              <li><strong>Prioridad 3 (Pre-Login):</strong> Antes de autenticarse usa <code>VITE_THEME</code> (o <code>default</code>).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Sincronización Automática</h3>
+            <ul class="clean">
+              <li><strong><code>currentLogo</code>:</strong> Alterna sin parpadeos entre <code>*-light.svg</code> y <code>*-dark.svg</code> en Login y Sidebar.</li>
+              <li><strong><code>localStorage</code>:</strong> Recuerda la preferencia Claro/Oscuro del usuario entre recargas.</li>
+              <li><strong>PWA Móvil:</strong> Actualiza <code>&lt;meta name="theme-color"&gt;</code> con <code>primary.main</code> para pintar la barra de estado de Android/iOS.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: SIMULADOR INTERACTIVO EN VIVO -->
+      <section class="slide">
+        <span class="tag">Demostración Interactiva</span>
+        <h2>Simulador en Vivo del Diccionario <code>THEME_COLORS</code></h2>
+        <p class="lead">Prueba aquí mismo cómo reaccionan los tokens reales definidos en <code>src/theme/themeColors.ts</code>:</p>
+
+        <div id="demoStage" class="demo-stage">
+          <div class="demo-toolbar">
+            <button type="button" onclick="setDemoProfile('default')">Perfil: Default</button>
+            <button type="button" onclick="setDemoProfile('rebeldes')">Perfil: Rebeldes</button>
+            <button type="button" onclick="setDemoProfile('fanaticos')">Perfil: Fanáticos</button>
+            <button type="button" onclick="toggleDemoMode()" id="modeToggleBtn">Modo: Claro ☀️</button>
+          </div>
+
+          <div id="demoCard" style="padding: 1.25rem; border-radius: 14px; transition: all 0.25s ease;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+              <div>
+                <div id="demoTitle" style="font-size: 1.25rem; font-weight: 700;">Fraternidad Rebeldes</div>
+                <div id="demoLogoPath" style="font-size: 0.85rem; opacity: 0.8; font-family: monospace;"></div>
+              </div>
+              <span id="demoMetaBadge" style="padding: 0.4rem 0.85rem; border-radius: 8px; font-weight: 700; font-size: 0.82rem; color: #fff;"></span>
+            </div>
+
+            <div class="swatches" id="demoSwatches"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div>Usa las teclas <strong>←</strong> / <strong>→</strong> para navegar • <strong>Ctrl + P</strong> para exportar a PDF</div>
+      <div id="counter">Diapositiva 1 de 6</div>
+      <div class="btn-group">
+        <button type="button" id="prevBtn">← Anterior</button>
+        <button type="button" id="nextBtn">Siguiente →</button>
+        <button type="button" id="fsBtn">Pantalla Completa</button>
+      </div>
+    </footer>
+
+    <script>
+      const THEME_COLORS = {
+        default: {
+          label: 'Institucional (Por Defecto)',
+          logos: { light: '/assets/logos/default-light.svg', dark: '/assets/logos/default-dark.svg' },
+          light: { primary: '#1E3A8A', secondary: '#0D9488', backgroundDefault: '#F1F5F9', backgroundPaper: '#FFFFFF', text: '#0F172A' },
+          dark:  { primary: '#60A5FA', secondary: '#2DD4BF', backgroundDefault: '#0B1120', backgroundPaper: '#131C31', text: '#F8FAFC' }
+        },
+        rebeldes: {
+          label: 'Fraternidad Rebeldes',
+          logos: { light: '/assets/logos/rebeldes-light.svg', dark: '/assets/logos/rebeldes-dark.svg' },
+          light: { primary: '#B71C1C', secondary: '#B45309', backgroundDefault: '#F8F5F5', backgroundPaper: '#FFFFFF', text: '#1E1417' },
+          dark:  { primary: '#F87171', secondary: '#FBBF24', backgroundDefault: '#120C0E', backgroundPaper: '#1E1417', text: '#FFF1F2' }
+        },
+        fanaticos: {
+          label: 'Fraternidad Fanáticos',
+          logos: { light: '/assets/logos/fanaticos-light.svg', dark: '/assets/logos/fanaticos-dark.svg' },
+          light: { primary: '#065F46', secondary: '#CA8A04', backgroundDefault: '#F2F7F5', backgroundPaper: '#FFFFFF', text: '#0A1512' },
+          dark:  { primary: '#34D399', secondary: '#FACC15', backgroundDefault: '#0A1512', backgroundPaper: '#12231E', text: '#ECFDF5' }
+        }
+      };
+
+      let activeProfile = 'rebeldes';
+      let activeMode = 'light';
+
+      function renderDemo() {
+        const profile = THEME_COLORS[activeProfile];
+        const pal = profile[activeMode];
+        const stage = document.getElementById('demoStage');
+        const card = document.getElementById('demoCard');
+        stage.style.background = pal.backgroundDefault;
+        card.style.background = pal.backgroundPaper;
+        card.style.color = pal.text;
+        card.style.border = activeMode === 'dark' ? '1px solid rgba(255,255,255,0.12)' : '1px solid rgba(15,23,42,0.08)';
+
+        document.getElementById('demoTitle').textContent = profile.label;
+        document.getElementById('demoLogoPath').textContent = `currentLogo → ${profile.logos[activeMode]}`;
+        const badge = document.getElementById('demoMetaBadge');
+        badge.style.background = pal.primary;
+        badge.style.color = activeMode === 'dark' ? '#0B1120' : '#FFFFFF';
+        badge.textContent = `<meta theme-color="${pal.primary}">`;
+        document.getElementById('modeToggleBtn').textContent =
+          activeMode === 'light' ? 'Modo: Claro ☀️ (Cambiar)' : 'Modo: Oscuro 🌙 (Cambiar)';
+
+        const swatches = [
+          ['primary', pal.primary],
+          ['secondary', pal.secondary],
+          ['backgroundDefault', pal.backgroundDefault],
+          ['backgroundPaper', pal.backgroundPaper],
+        ];
+        document.getElementById('demoSwatches').innerHTML = swatches
+          .map(([k, v]) => `<div class="swatch"><span class="dot" style="background:${v}"></span><span>${k}: <code>${v}</code></span></div>`)
+          .join('');
+      }
+
+      window.setDemoProfile = (p) => { activeProfile = p; renderDemo(); };
+      window.toggleDemoMode = () => { activeMode = activeMode === 'light' ? 'dark' : 'light'; renderDemo(); };
+      renderDemo();
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      let index = 0;
+
+      function renderSlides() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = `Diapositiva ${index + 1} de ${slides.length}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        if (index > 0) { index--; renderSlides(); }
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (index < slides.length - 1) { index++; renderSlides(); }
+      });
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (index < slides.length - 1) { index++; renderSlides(); }
+        } else if (e.key === 'ArrowLeft') {
+          if (index > 0) { index--; renderSlides(); }
+        }
+      });
+      renderSlides();
+    </script>
+  </body>
+</html>

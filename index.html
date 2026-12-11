@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Viewport optimizado para móviles: evita zoom accidental al enfocar inputs (maximum-scale=1.0) y soporta notch (viewport-fit=cover) -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+
+    <!-- Color de barra de estado móvil (sincronizado dinámicamente por ThemeContext con primary.main) -->
+    <meta name="theme-color" content="#1E3A8A" />
+
+    <meta
+      name="description"
+      content="Plataforma de gestión administrativa, aportes y miembros para fraternidades."
+    />
+
+    <!-- Configuración PWA para Android / Chrome y estándar Web -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+    <!-- Configuración PWA para iOS (Safari - Agregar a pantalla de inicio) -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Fraternidades" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+
+    <!-- Fuente Inter / Roboto optimizada -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>Gestión de Fraternidades</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

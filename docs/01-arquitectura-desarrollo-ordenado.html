@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Presentación 01 — Arquitectura y Desarrollo Ordenado</title>
+    <style>
+      :root {
+        --bg: #0b1120;
+        --surface: #131c31;
+        --surface-2: #1b2742;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #f87171;
+        --accent: #38bdf8;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --border: rgba(255, 255, 255, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+        color: var(--text);
+        min-height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .deck {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 3rem;
+      }
+
+      .slide {
+        display: none;
+        width: 100%;
+        max-width: 1120px;
+        min-height: 76dvh;
+        background: rgba(19, 28, 49, 0.88);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 3rem 3.5rem;
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+        flex-direction: column;
+        justify-content: center;
+        animation: fadeIn 0.28s ease;
+      }
+
+      .slide.active {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .tag {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 0.35rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgba(248, 113, 113, 0.16);
+        color: var(--primary);
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        margin-bottom: 1.1rem;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 3.6vw, 3.1rem);
+        line-height: 1.15;
+        margin-bottom: 1rem;
+      }
+
+      h2 {
+        font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+        margin-bottom: 1.1rem;
+        color: #ffffff;
+      }
+
+      p.lead {
+        font-size: 1.15rem;
+        color: var(--muted);
+        line-height: 1.6;
+        max-width: 850px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.4rem;
+        margin-top: 1.25rem;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1.15rem;
+        margin-top: 1.25rem;
+      }
+
+      .card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.35rem 1.5rem;
+      }
+
+      .card h3 {
+        font-size: 1.08rem;
+        margin-bottom: 0.55rem;
+        color: var(--accent);
+      }
+
+      .card p, .card li {
+        font-size: 0.96rem;
+        color: #cbd5e1;
+        line-height: 1.55;
+      }
+
+      ul.clean {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      ul.clean li::before {
+        content: "▸ ";
+        color: var(--primary);
+        font-weight: bold;
+      }
+
+      pre {
+        background: #070b14;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.15rem 1.35rem;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #e2e8f0;
+        overflow-x: auto;
+      }
+
+      .kw { color: #f472b6; }
+      .str { color: #34d399; }
+      .cm { color: #64748b; }
+      .fn { color: #38bdf8; }
+
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 1.1rem;
+      }
+
+      .flow-step {
+        background: #09101f;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        padding: 0.65rem 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+
+      .arrow {
+        color: var(--warning);
+        font-weight: 700;
+        font-size: 1.2rem;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 3rem 1.3rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 0.6rem;
+      }
+
+      button {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 0.55rem 1.1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.18s ease;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+        background: var(--surface-2);
+      }
+
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transition: width 0.25s ease;
+      }
+
+      @media print {
+        body { overflow: visible; background: #0b1120; }
+        .controls, .progress-bar { display: none; }
+        .deck { display: block; padding: 0; }
+        .slide {
+          display: flex !important;
+          page-break-after: always;
+          margin: 1rem auto;
+          min-height: 90vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-bar" id="progress"></div>
+
+    <main class="deck">
+      <!-- SLIDE 1 -->
+      <section class="slide active">
+        <span class="tag">Presentación 01 • Arquitectura de Software</span>
+        <h1>¿Qué hace que este Frontend sea Ordenado, Mantenible y Escalable?</h1>
+        <p class="lead">
+          Arquitectura modular React 19 + TypeScript + MUI v7 + PWA diseñada para espejar al backend
+          Express + Prisma, automatizar el enrutamiento y estandarizar el trabajo en equipo.
+        </p>
+        <div class="grid-3" style="margin-top: 2rem;">
+          <div class="card">
+            <h3>1. Espejo 1:1 con Backend</h3>
+            <p>Mismos nombres de módulos (<code>auth</code>, <code>modulo1-admin</code>, <code>modulo2-usuarios</code>).</p>
+          </div>
+          <div class="card">
+            <h3>2. Automatización Total</h3>
+            <p>Un solo archivo <code>&lt;modulo&gt;Routes.tsx</code> alimenta Router, Sidebar, Roles y Breadcrumbs.</p>
+          </div>
+          <div class="card">
+            <h3>3. Mobile-First &amp; PWA</h3>
+            <p>Instalable en Android e iOS con validación estricta de entorno y código 100% en español.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide">
+        <span class="tag">1. Organización Raíz</span>
+        <h2>Separación Clara entre Dominio y Capas Transversales</h2>
+        <div class="grid-2">
+          <pre><span class="cm">// Estructura principal de src/</span>
+src/
+├── <span class="fn">config/</span>     <span class="cm"># env.ts validado y registro global de navegación</span>
+├── <span class="fn">theme/</span>      <span class="cm"># Diccionario de colores y motor dinámico MUI v7</span>
+├── <span class="fn">shared/</span>     <span class="cm"># Cliente HTTP JWT, tipos RBAC, Layouts y UI</span>
+├── <span class="fn">routes/</span>     <span class="cm"># AppRouter automático y guardián RutaProtegida</span>
+└── <span class="kw">modules/</span>    <span class="cm"># Módulos de negocio espejo 1:1 del Backend</span>
+    ├── auth/
+    ├── modulo1-admin/
+    └── modulo2-usuarios/</pre>
+          <div class="card">
+            <h3>¿Por qué ordena el desarrollo?</h3>
+            <ul class="clean">
+              <li><strong>Cero ambigüedad:</strong> Si algo es transversal a toda la app va en <code>shared/</code>; si pertenece a un dominio del backend va en <code>modules/</code>.</li>
+              <li><strong>Trazabilidad inmediata:</strong> Un endpoint de <code>/api/modulo2-usuarios</code> se consume siempre en <code>src/modules/modulo2-usuarios/</code>.</li>
+              <li><strong>Escalabilidad horizontal:</strong> Varios desarrolladores trabajan en módulos distintos sin pisarse archivos.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide">
+        <span class="tag">2. Contrato por Módulo</span>
+        <h2>Regla General Interna en Todos los Módulos</h2>
+        <p class="lead">Cada carpeta dentro de <code>src/modules/</code> respeta exactamente la misma anatomía y flujo unidireccional:</p>
+        <div class="flow">
+          <div class="flow-step">pages/ (Vistas)</div>
+          <span class="arrow">→</span>
+          <div class="flow-step">hooks/ (TanStack Query)</div>
+          <span class="arrow">→</span>
+          <div class="flow-step">services/ (API pura)</div>
+          <span class="arrow">→</span>
+          <div class="flow-step">shared/api/clienteHttp.ts</div>
+        </div>
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          <pre>src/modules/modulo2-usuarios/
+├── types/       <span class="cm"># Contratos y DTOs TypeScript</span>
+├── services/    <span class="cm"># Peticiones HTTP (sin React)</span>
+├── hooks/       <span class="cm"># useQuery / useMutation</span>
+├── components/  <span class="cm"># UI exclusiva del módulo</span>
+├── pages/       <span class="cm"># Vistas Nivel 0 y Nivel 1</span>
+├── routes/      <span class="cm"># usuariosRoutes.tsx</span>
+└── <span class="kw">index.ts</span>     <span class="cm"># ÚNICA puerta pública</span></pre>
+          <div class="card">
+            <h3>Regla de Encapsulamiento (Fachada)</h3>
+            <ul class="clean">
+              <li>Las páginas <strong>jamás</strong> ejecutan <code>fetch</code> directamente; solo consumen <code>hooks/</code>.</li>
+              <li>Ningún archivo externo puede importar rutas internas profundas del módulo.</li>
+              <li>Todo acceso externo entra únicamente por <code>index.ts</code> (ej. <code>@/modules/modulo2-usuarios</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide">
+        <span class="tag">3. Enrutamiento Automático</span>
+        <h2>Convención <code>&lt;palabra&gt;Routes.tsx</code> de Máximo 2 Niveles</h2>
+        <div class="grid-2">
+          <pre><span class="cm">// routes/usuariosRoutes.tsx</span>
+<span class="kw">export const</span> usuariosRoutes: MapeoRutasModulo = {
+  modulo: <span class="str">'usuarios'</span>,
+  rutas: [
+    {
+      <span class="cm">// NIVEL 0: Listado principal (va al Sidebar)</span>
+      id: <span class="str">'usuarios-fraternos'</span>,
+      ruta: <span class="str">'/usuarios/fraternos'</span>,
+      titulo: <span class="str">'Padrón de Fraternos'</span>,
+      accion: <span class="str">'listar'</span>,
+      mostrarEnMenu: <span class="kw">true</span>,
+      icono: GroupsRoundedIcon,
+      allowedRoles: [<span class="str">'SUPER_ADMIN'</span>, <span class="str">'ADMIN_FRATERNIDAD'</span>],
+      elemento: &lt;PadronFraternosPage /&gt;,
+      <span class="cm">// NIVEL 1: Acciones hijas (heredan permisos)</span>
+      acciones: [
+        { accion: <span class="str">'registrar'</span>, subruta: <span class="str">'registrar'</span>, ... },
+        { accion: <span class="str">'actualizar'</span>, subruta: <span class="str">'actualizar/:id'</span>, ... }
+      ]
+    }
+  ]
+};</pre>
+          <div class="card">
+            <h3>1 Sola Línea Conecta Todo</h3>
+            <p style="margin-bottom: 0.8rem;">Al agregar <code>usuariosRoutes</code> a <code>REGISTRO_RUTAS_MODULOS</code> en <code>src/config/navigation.ts</code>:</p>
+            <ul class="clean">
+              <li><strong>Sidebar dinámico:</strong> Muestra solo las rutas Nivel 0 autorizadas para el rol activo.</li>
+              <li><strong>AppRouter automático:</strong> Registra Nivel 0 y Nivel 1 envueltos en <code>&lt;RutaProtegida&gt;</code>.</li>
+              <li><strong>AppBreadcrumbs (2 niveles):</strong> Resuelve <code>Padrón de Fraternos &gt; Actualizar Fraterno</code> y el chip de acción.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5 -->
+      <section class="slide">
+        <span class="tag">4. Entorno, Seguridad y PWA</span>
+        <h2>Calidad de Ingeniería para Producción y Móviles</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Configuración .env Limpia</h3>
+            <p><code>src/config/env.ts</code> valida URLs, modo inicial e identificador de tema con <em>fallbacks</em> seguros, prohibiendo códigos hexadecimales acoplados en <code>.env</code>.</p>
+          </div>
+          <div class="card">
+            <h3>RBAC Multi-Tenant JWT</h3>
+            <p>Cliente HTTP centralizado que inyecta <code>Bearer JWT</code>, decodifica claims del usuario y filtra vistas para <code>SUPER_ADMIN</code>, <code>ADMIN_FRATERNIDAD</code> y <code>FRATERNO</code>.</p>
+          </div>
+          <div class="card">
+            <h3>PWA Android + iOS</h3>
+            <p><code>SwipeableDrawer</code> táctil, prevención de zoom en inputs móviles, Service Worker con Workbox y <code>manifest.webmanifest</code> instalable.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6 -->
+      <section class="slide">
+        <span class="tag">Resumen Práctico</span>
+        <h2>Checklist: Cómo Agregar un Nuevo Módulo en 4 Pasos</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Paso 1 y 2: Estructura y Capas</h3>
+            <ul class="clean">
+              <li>Crear <code>src/modules/modulo3-finanzas/</code> con sus carpetas estándar (<code>types</code>, <code>services</code>, <code>hooks</code>, <code>components</code>, <code>pages</code>, <code>routes</code>, <code>index.ts</code>).</li>
+              <li>Construir las pantallas consumiendo hooks de TanStack Query y componentes de <code>@/shared/components/ui</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Paso 3 y 4: Rutas y Registro</h3>
+            <ul class="clean">
+              <li>Definir Nivel 0 y acciones Nivel 1 en <code>routes/finanzasRoutes.tsx</code> y exportarlo en <code>index.ts</code>.</li>
+              <li>Añadir <code>finanzasRoutes</code> en <code>REGISTRO_RUTAS_MODULOS</code> dentro de <code>src/config/navigation.ts</code>. <strong>¡Sin tocar AppRouter ni Sidebar!</strong></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div>Usa las teclas <strong>←</strong> / <strong>→</strong> para navegar • <strong>Ctrl + P</strong> para exportar a PDF</div>
+      <div id="counter">Diapositiva 1 de 6</div>
+      <div class="btn-group">
+        <button type="button" id="prevBtn">← Anterior</button>
+        <button type="button" id="nextBtn">Siguiente →</button>
+        <button type="button" id="fsBtn">Pantalla Completa</button>
+      </div>
+    </footer>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progress = document.getElementById('progress');
+      let index = 0;
+
+      function render() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        counter.textContent = `Diapositiva ${index + 1} de ${slides.length}`;
+        progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        if (index > 0) { index--; render(); }
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (index < slides.length - 1) { index++; render(); }
+      });
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          if (index < slides.length - 1) { index++; render(); }
+        } else if (e.key === 'ArrowLeft') {
+          if (index > 0) { index--; render(); }
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
